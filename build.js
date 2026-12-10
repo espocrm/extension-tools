@@ -336,7 +336,7 @@ function buildEspo() {
 
     console.log('  Building...');
 
-    cp.execSync("grunt internal", {cwd: cwd + '/site', stdio: ['ignore', 'ignore', 'pipe']});
+    cp.execSync("npm run build-frontend", {cwd: cwd + '/site', stdio: ['ignore', 'ignore', 'pipe']});
 }
 
 function siteComposerInstallDev() {
