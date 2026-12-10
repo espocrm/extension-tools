@@ -1,6 +1,6 @@
 import fs from 'fs-extra';
 import fsAsync from 'fs/promises';
-import archiver from 'archiver';
+import {ZipArchive} from 'archiver';
 import cp from 'child_process';
 import path from 'path';
 import fetch from 'node-fetch';
@@ -672,7 +672,7 @@ function buildExtension(options) {
 
                 fs.writeFileSync(cwd + '/build/tmp/manifest.json', JSON.stringify(manifest, null, 4));
 
-                const archive = archiver('zip');
+                const archive = new ZipArchive();
 
                 const zipOutput = fs.createWriteStream(cwd + '/build/' + packageFileName);
 

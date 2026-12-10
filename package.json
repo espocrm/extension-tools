@@ -11,8 +11,8 @@
   "license": "MIT",
   "dependencies": {
     "@types/fs-extra": "^11.0.4",
-    "adm-zip": "^0.5.16",
-    "archiver": "^7.0.1",
+    "adm-zip": "^0.6.1",
+    "archiver": "^8.0.0",
     "espo-frontend-build-tools": "github:espocrm/frontend-build-tools#0.4.0",
     "fs-extra": "^11.3.0",
     "node-fetch": "^3.3.2",
