@@ -21,9 +21,9 @@ The format is the same as in the `data/instance.json` file of the package manage
 {
     "repositories": [
         {
-            "name": "main",
+            "name": "my-repository",
             "url": "https://repository.example.com/repository.json",
-            "tokenEnv": "ESPO_REPOSITORY_TOKEN"
+            "tokenEnv": "MY_REPOSITORY_TOKEN"
         },
         {
             "name": "my-extension",

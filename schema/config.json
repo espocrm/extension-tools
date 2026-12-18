@@ -136,7 +136,7 @@
                     "description": "The name of an environment variable holding the access token. The token is set only if the variable is set.",
                     "type": "string",
                     "minLength": 1,
-                    "examples": ["ESPO_REPOSITORY_TOKEN"]
+                    "examples": ["MY_REPOSITORY_TOKEN"]
                 }
             },
             "required": ["name", "url"],
