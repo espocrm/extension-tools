@@ -1,5 +1,5 @@
 node_modules/
-test/build/
-test/site/
+example_test/build/
+example_test/site/
 package-lock.json
 
