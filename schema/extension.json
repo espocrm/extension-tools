@@ -25,9 +25,11 @@
             "minLength": 1
         },
         "description": {
+            "description": "A short description of the extension, shown in the administration UI. Added to the package manifest.",
             "type": "string"
         },
         "author": {
+            "description": "The extension author (a person or a company), shown in the administration UI. Added to the package manifest.",
             "type": "string"
         },
         "acceptableVersions": {

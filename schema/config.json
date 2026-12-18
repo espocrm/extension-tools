@@ -1,7 +1,7 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "Extension build config",
-    "description": "Overrides of config-default.json. All parameters are optional; omitted ones are taken from config-default.json.",
+    "description": "Build parameters, for config-default.json and config.json. config-default.json holds the defaults; config.json (not committed) overrides them. Parameters missing in config.json are taken from config-default.json.",
     "type": "object",
     "properties": {
         "$schema": {
