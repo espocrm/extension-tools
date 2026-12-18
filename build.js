@@ -126,9 +126,14 @@ function buildGeneral(options = {}) {
     }
 
     if (helpers.hasProcessParam('require')) {
-        installRequirements()
+        installRequirements({strict: true})
             .then(() => setOwner())
-            .then(() => console.log('Done'));
+            .then(() => console.log('Done'))
+            .catch(e => {
+                console.error(e.message);
+
+                process.exit(1);
+            });
 
         return;
     }
@@ -782,9 +787,10 @@ function installExtensions() {
  * package manager (`bin/instance`). Repositories from the `repositories` config parameter
  * are added (or updated) beforehand.
  *
+ * @param {{strict?: boolean}} [options]
  * @return {Promise<void>}
  */
-async function installRequirements() {
+async function installRequirements(options = {}) {
     const config = helpers.loadConfig();
 
     const requirements = config.requirements ?? {};
@@ -797,10 +803,20 @@ async function installRequirements() {
     }
 
     if (!fs.existsSync(`${siteDir}/bin/instance`)) {
-        throw new Error(
-            "The EspoCRM instance does not have the package manager (`bin/instance`). " +
-            "It's available since EspoCRM v11.0."
+        const message =
+            `Required extensions (${names.join(', ')}) cannot be installed: ` +
+            "the package manager (`bin/instance`) is available since EspoCRM v11.0.";
+
+        if (options.strict) {
+            throw new Error(message);
+        }
+
+        console.warn(
+            `Warning: ${message} Skipped. ` +
+            "To test with an older version, put the required extension packages into the `extensions` directory."
         );
+
+        return;
     }
 
     /**
