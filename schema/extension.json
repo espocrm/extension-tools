@@ -1,0 +1,88 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Extension parameters",
+    "description": "Parameters of the extension. Used to build the extension package and its manifest. Additional parameters are allowed for custom build scripts.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "module": {
+            "description": "The module name in PascalCase. Backend files are in `custom/Espo/Modules/{module}`, frontend files are in `client/custom/modules/{module-hyphen}`.",
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "examples": ["MyModule"]
+        },
+        "packageName": {
+            "description": "The package file name base. If omitted, the module name is used. The package is built as `{package-name}-{version}.zip`.",
+            "type": "string",
+            "minLength": 1,
+            "examples": ["my-extension"]
+        },
+        "name": {
+            "description": "The extension name, shown in the administration UI. Its canonical form (lowercase, hyphen-separated) identifies the extension in the package manager.",
+            "type": "string",
+            "minLength": 1
+        },
+        "description": {
+            "type": "string"
+        },
+        "author": {
+            "type": "string"
+        },
+        "acceptableVersions": {
+            "description": "EspoCRM version constraints the extension is compatible with.",
+            "type": "array",
+            "items": {
+                "type": "string",
+                "examples": [">=10.0", ">=10.0 <12.0"]
+            },
+            "minItems": 1
+        },
+        "php": {
+            "description": "PHP version constraints the extension is compatible with.",
+            "type": "array",
+            "items": {
+                "type": "string",
+                "examples": [">=8.3"]
+            },
+            "minItems": 1
+        },
+        "dependencies": {
+            "description": "Required extensions: a canonical extension name mapped to a version constraint in the Composer syntax. Read by the package manager from GitHub repositories.",
+            "type": "object",
+            "additionalProperties": {
+                "type": "string",
+                "examples": ["^2.0"]
+            }
+        },
+        "bundled": {
+            "description": "Whether frontend source files are transpiled and bundled into `client/custom/modules/{module-hyphen}/lib`.",
+            "type": "boolean",
+            "default": false
+        },
+        "bundle": {
+            "description": "Bundling parameters. Applied if `bundled` is true.",
+            "type": "object",
+            "properties": {
+                "requires": {
+                    "description": "Bundles to be loaded before the extension bundle.",
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "examples": ["bundle!crm"]
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "scripts": {
+            "description": "Shell commands run in the extension root before copying files to the `site` and before building the package.",
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    },
+    "required": ["module", "name", "acceptableVersions", "php"]
+}

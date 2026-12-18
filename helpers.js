@@ -54,6 +54,14 @@ const Export = {};
  *         platform?: string,
  *     },
  *     install: Record,
+ *     repositories?: {
+ *         name: string,
+ *         url: string,
+ *         type?: 'espo'|'drop-in-directory'|'github',
+ *         owns?: string[],
+ *         tokenEnv?: string,
+ *     }[],
+ *     requirements?: Record<string, string|null>,
  * }}
  */
 Export.loadConfig = () => {

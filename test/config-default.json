@@ -19,5 +19,7 @@
         "siteUrl": "http://localhost/ext-test",
         "adminUsername": "admin",
         "adminPassword": "1"
-    }
+    },
+    "repositories": [],
+    "requirements": {}
 }

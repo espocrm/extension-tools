@@ -30,6 +30,7 @@ const cwd = process.cwd();
  *     author?: string,
  *     acceptableVersions: string[],
  *     php: string[],
+ *     dependencies?: Record<string, string>,
  * }}
  */
 const extensionParams = require(cwd + '/extension.json');
@@ -48,6 +49,7 @@ function buildGeneral(options = {}) {
         fetchEspo({branch: branch})
             .then(() => install())
             .then(() => installExtensions())
+            .then(() => installRequirements())
             .then(() => copyExtension())
             .then(() => composerInstall(options))
             .then(() => rebuild())
@@ -66,11 +68,11 @@ function buildGeneral(options = {}) {
     }
 
     if (helpers.hasProcessParam('install')) {
-        install().then(() => {
-            installExtensions().then(() => {
-                setOwner().then(() => console.log('Done'));
-            });
-        });
+        install()
+            .then(() => installExtensions())
+            .then(() => installRequirements())
+            .then(() => setOwner())
+            .then(() => console.log('Done'));
 
         return;
     }
@@ -123,6 +125,14 @@ function buildGeneral(options = {}) {
         return;
     }
 
+    if (helpers.hasProcessParam('require')) {
+        installRequirements()
+            .then(() => setOwner())
+            .then(() => console.log('Done'));
+
+        return;
+    }
+
     if (helpers.hasProcessParam('after-install')) {
         afterInstall().then(() => console.log('Done'));
 
@@ -161,6 +171,7 @@ function buildGeneral(options = {}) {
         ['extension', 'build extension package'],
         ['copy', 'copy sources to the `site` directory'],
         ['rebuild', 'run rebuild'],
+        ['require', 'install extensions declared in `requirements` to the `site` instance'],
         ['prepare-test', 'fetches Espo instance and runs composer'],
         ['composer-install', 'run `composer install` for the module'],
     ]
@@ -640,6 +651,10 @@ function buildExtension(options) {
                     releaseDate: (new Date()).toISOString().split('T')[0],
                 };
 
+                if (extensionParams.dependencies && Object.keys(extensionParams.dependencies).length) {
+                    manifest.dependencies = extensionParams.dependencies;
+                }
+
                 const packageFileName = packageNameHyphen + '-' + packageParams.version + '.zip';
 
                 if (!fs.existsSync(cwd + '/build')) {
@@ -760,6 +775,97 @@ function installExtensions() {
 
         resolve();
     });
+}
+
+/**
+ * Installs extensions declared in the `requirements` config parameter using the EspoCRM
+ * package manager (`bin/instance`). Repositories from the `repositories` config parameter
+ * are added (or updated) beforehand.
+ *
+ * @return {Promise<void>}
+ */
+async function installRequirements() {
+    const config = helpers.loadConfig();
+
+    const requirements = config.requirements ?? {};
+    const repositories = config.repositories ?? [];
+
+    const names = Object.keys(requirements);
+
+    if (!names.length) {
+        return;
+    }
+
+    if (!fs.existsSync(`${siteDir}/bin/instance`)) {
+        throw new Error(
+            "The EspoCRM instance does not have the package manager (`bin/instance`). " +
+            "It's available since EspoCRM v11.0."
+        );
+    }
+
+    /**
+     * @param {string[]} args
+     * @param {boolean} [silent]
+     */
+    const runInstance = (args, silent = false) => {
+        cp.execFileSync('php', ['bin/instance', ...args], {
+            cwd: siteDir,
+            stdio: silent ? ['ignore', 'ignore', 'inherit'] : 'inherit',
+        });
+    };
+
+    if (repositories.length) {
+        console.log('Setting up repositories...');
+    }
+
+    const instanceFile = `${siteDir}/data/instance.json`;
+
+    /** @type {string[]} */
+    const existingRepositoryNames = fs.existsSync(instanceFile) ?
+        (fs.readJsonSync(instanceFile).repositories ?? []).map(it => it.name) :
+        [];
+
+    for (const repository of repositories) {
+        if (!repository.name || !repository.url) {
+            throw new Error("A repository must have `name` and `url`.");
+        }
+
+        const options = [
+            `--type=${repository.type ?? 'espo'}`,
+            `--owns=${(repository.owns ?? []).join(',')}`,
+        ];
+
+        if (existingRepositoryNames.includes(repository.name)) {
+            runInstance(['repository:update', repository.name, `--url=${repository.url}`, ...options]);
+        } else {
+            const addOptions = repository.owns?.length ? options : options.slice(0, 1);
+
+            runInstance(['repository:add', repository.name, repository.url, ...addOptions]);
+        }
+
+        if (repository.tokenEnv) {
+            const token = process.env[repository.tokenEnv];
+
+            if (token) {
+                runInstance(['repository:set-token', repository.name, `--token=${token}`], true);
+            } else {
+                console.log(
+                    `  Environment variable ${repository.tokenEnv} is not set. ` +
+                    `No token is set for the repository '${repository.name}'.`
+                );
+            }
+        }
+    }
+
+    console.log('Installing required extensions...');
+
+    const items = names.map(name => {
+        const constraint = requirements[name];
+
+        return constraint ? `${name}:${constraint}` : name;
+    });
+
+    runInstance(['require', ...items]);
 }
 
 function setOwner() {

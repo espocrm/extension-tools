@@ -1,0 +1,168 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Extension build config",
+    "description": "Overrides of config-default.json. All parameters are optional; omitted ones are taken from config-default.json.",
+    "type": "object",
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "espocrm": {
+            "description": "The EspoCRM instance fetched to the `site` directory.",
+            "type": "object",
+            "properties": {
+                "repository": {
+                    "description": "A GitHub repository URL.",
+                    "type": "string",
+                    "pattern": "^https://github\\.com/",
+                    "examples": ["https://github.com/espocrm/espocrm.git"]
+                },
+                "branch": {
+                    "description": "A branch or tag to fetch. Can be overridden with the `--branch` parameter.",
+                    "type": "string",
+                    "examples": ["stable", "master", "9.2.0"]
+                }
+            },
+            "additionalProperties": false
+        },
+        "database": {
+            "description": "Database connection parameters of the `site` instance.",
+            "type": "object",
+            "properties": {
+                "host": {
+                    "type": "string",
+                    "examples": ["localhost"]
+                },
+                "port": {
+                    "type": ["integer", "string", "null"]
+                },
+                "charset": {
+                    "type": ["string", "null"],
+                    "examples": ["utf8mb4"]
+                },
+                "dbname": {
+                    "description": "The database must exist before running the build.",
+                    "type": "string"
+                },
+                "user": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "platform": {
+                    "type": "string",
+                    "enum": ["Mysql", "Postgresql"],
+                    "default": "Mysql"
+                }
+            },
+            "additionalProperties": false
+        },
+        "install": {
+            "description": "Installation parameters of the `site` instance.",
+            "type": "object",
+            "properties": {
+                "language": {
+                    "type": "string",
+                    "examples": ["en_US"]
+                },
+                "defaultOwner": {
+                    "description": "A system user that will own the `site` files.",
+                    "type": "string",
+                    "examples": ["www-data"]
+                },
+                "defaultGroup": {
+                    "description": "A system group that will own the `site` files.",
+                    "type": "string",
+                    "examples": ["www-data"]
+                },
+                "siteUrl": {
+                    "type": "string"
+                },
+                "adminUsername": {
+                    "type": "string"
+                },
+                "adminPassword": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false
+        },
+        "repositories": {
+            "description": "Package manager repositories required extensions are fetched from. Requires EspoCRM v11.0 or later.",
+            "type": "array",
+            "items": {
+                "$ref": "#/definitions/repository"
+            }
+        },
+        "requirements": {
+            "description": "Extensions installed to the `site` instance with the package manager: an extension name mapped to a version constraint in the Composer syntax. Null lets the package manager determine the constraint. Requires EspoCRM v11.0 or later.",
+            "type": "object",
+            "additionalProperties": {
+                "type": ["string", "null"],
+                "examples": ["^1.2", "~1.2.3", ">=1.2 <1.5", "*"]
+            }
+        }
+    },
+    "additionalProperties": false,
+    "definitions": {
+        "repository": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "description": "A unique repository name.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "url": {
+                    "description": "For `espo`: the URL of the discovery document (HTTPS or file://). For `drop-in-directory`: a file:// URL of the directory. For `github`: https://github.com/{owner}/{repository}.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "type": {
+                    "type": "string",
+                    "enum": ["espo", "drop-in-directory", "github"],
+                    "default": "espo"
+                },
+                "owns": {
+                    "description": "Extensions fetched only from this repository. If omitted, the repository is used for any extension not bound to another repository.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "uniqueItems": true
+                },
+                "tokenEnv": {
+                    "description": "The name of an environment variable holding the access token. The token is set only if the variable is set.",
+                    "type": "string",
+                    "minLength": 1,
+                    "examples": ["ESPO_REPOSITORY_TOKEN"]
+                }
+            },
+            "required": ["name", "url"],
+            "additionalProperties": false,
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {"const": "github"}
+                        },
+                        "required": ["type"]
+                    },
+                    "then": {
+                        "properties": {
+                            "url": {
+                                "pattern": "^https://github\\.com/[^/]+/[^/]+$"
+                            },
+                            "owns": {
+                                "minItems": 1,
+                                "maxItems": 1
+                            }
+                        },
+                        "required": ["owns"]
+                    }
+                }
+            ]
+        }
+    }
+}

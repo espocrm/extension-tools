@@ -1,0 +1,32 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Extension build default config",
+    "description": "Default build parameters. Can be overridden in config.json.",
+    "allOf": [
+        {
+            "$ref": "config.json"
+        },
+        {
+            "type": "object",
+            "properties": {
+                "espocrm": {
+                    "required": ["repository", "branch"]
+                },
+                "database": {
+                    "required": ["host", "dbname", "user", "password"]
+                },
+                "install": {
+                    "required": [
+                        "language",
+                        "defaultOwner",
+                        "defaultGroup",
+                        "siteUrl",
+                        "adminUsername",
+                        "adminPassword"
+                    ]
+                }
+            },
+            "required": ["espocrm", "database", "install"]
+        }
+    ]
+}
