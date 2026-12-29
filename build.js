@@ -881,7 +881,7 @@ async function installRequirements(options = {}) {
         return constraint ? `${name}:${constraint}` : name;
     });
 
-    runInstance(['require', ...items]);
+    runInstance(['require', ...items, '--reinstall']);
 }
 
 function setOwner() {
